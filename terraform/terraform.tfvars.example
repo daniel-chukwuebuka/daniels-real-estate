@@ -1,0 +1,9 @@
+# Daniel’s Real Estate — example variables (no real secrets)
+environment = "dev"
+aws_region  = "eu-west-1"
+image_tag   = "latest"
+
+# Optional custom domain (leave empty to use the ALB DNS name over HTTP)
+# domain_name    = "app.example.com"
+# hosted_zone_id = "Z0123456789ABCDEFGHIJ"
+# alert_email    = "you@example.com"

@@ -1,0 +1,11 @@
+# Remote state for prod: copy to backend.tf in terraform/ before init,
+# after creating the S3 state bucket and DynamoDB lock table once.
+terraform {
+  backend "s3" {
+    bucket         = "daniels-real-estate-terraform-state"
+    key            = "prod/terraform.tfstate"
+    region         = "eu-west-1"
+    dynamodb_table = "daniels-real-estate-terraform-locks"
+    encrypt        = true
+  }
+}

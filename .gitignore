@@ -1,0 +1,14 @@
+.env
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+*.db
+uploads/
+.pytest_cache/
+.terraform/
+*.tfstate
+*.tfstate.backup
+terraform.tfvars
+crash.log

@@ -1,0 +1,13 @@
+# Copy the relevant block into backend.tf in each environment folder,
+# after creating the state bucket + DynamoDB lock table ONCE manually.
+# State locking: DynamoDB table with partition key LockID (String).
+#
+# terraform {
+#   backend "s3" {
+#     bucket         = "daniels-real-estate-terraform-state"
+#     key            = "dev/terraform.tfstate"   # staging/ or prod/ per environment
+#     region         = "eu-west-1"
+#     dynamodb_table = "daniels-real-estate-terraform-locks"
+#     encrypt        = true
+#   }
+# }

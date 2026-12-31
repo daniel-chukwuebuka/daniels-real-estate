@@ -1,0 +1,70 @@
+name: Deploy — Daniel’s Real Estate (manual only)
+
+# Manual trigger only. Nothing deploys automatically on push.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to deploy
+        required: true
+        type: choice
+        options: [dev, staging, prod]
+
+permissions:
+  id-token: write   # GitHub OIDC to AWS
+  contents: read
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  ECR_FRONTEND: ${{ vars.ECR_FRONTEND_REPOSITORY }}
+  ECR_BACKEND: ${{ vars.ECR_BACKEND_REPOSITORY }}
+  ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+  FRONTEND_SERVICE: ${{ vars.FRONTEND_SERVICE }}
+  BACKEND_SERVICE: ${{ vars.BACKEND_SERVICE }}
+
+jobs:
+  deploy:
+    name: Build, push to ECR, update ECS
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}   # configure required reviewers in repo settings
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push images (Git SHA tag)
+        run: |
+          docker build -t "$ECR_FRONTEND:${{ github.sha }}" ./frontend
+          docker build -t "$ECR_BACKEND:${{ github.sha }}" ./backend
+          docker push "$ECR_FRONTEND:${{ github.sha }}"
+          docker push "$ECR_BACKEND:${{ github.sha }}"
+
+      - name: Deploy backend service with new image
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition-family: daniels-real-estate-${{ inputs.environment }}-backend
+          service: ${{ env.BACKEND_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+      - name: Deploy frontend service with new image
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition-family: daniels-real-estate-${{ inputs.environment }}-frontend
+          service: ${{ env.FRONTEND_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+      - name: Verify deployment health
+        run: |
+          aws ecs describe-services --cluster "$ECS_CLUSTER" \
+            --services "$FRONTEND_SERVICE" "$BACKEND_SERVICE" \
+            --query 'services[].{name:serviceName,running:runningCount,desired:desiredCount}' \
+            --output table

@@ -37,8 +37,11 @@ export default function AppLayout() {
       </nav>
       <div className="p-4">
         <div className="rounded-2xl bg-white/10 p-4 text-white">
+          <img src="/daniel-profile.png" alt="Daniel Chukwuebuka" className="mb-3 h-16 w-16 rounded-full object-cover ring-2 ring-brand-gold" />
           <p className="font-semibold">{user?.name || 'Daniel Chukwuebuka'}</p>
           <p className="text-xs text-white/70">{user?.role || 'Property Manager'}</p>
+          <p className="mt-1 text-xs text-white/70">chukwuebukad184@gmail.com</p>
+          <p className="text-xs text-white/70">+2347078012447</p>
           <button onClick={logout} className="mt-3 flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-cream"><LogOut size={16} /> Secure logout</button>
         </div>
         <p className="mt-4 text-center text-[11px] text-white/60">© Daniel’s Real Estate</p>
